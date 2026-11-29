@@ -25,7 +25,7 @@ Unity 向けの汎用ゲーム開発基盤ライブラリです。プロジェ�
 | モジュール | 内容 |
 |---|---|
 | `Ark.Basis` | `Event` / `Timer` / `SingletonMonoBehaviour` など、他の全モジュールが土台にする最小限のプリミティブ |
-| `Ark.Input` | Input System の `InputAction` を Guid ベースで扱うラッパーと、ゲームパッド振動の管理 |
+| `Ark.Input` | Input System の `InputAction` を Guid ベースで扱うラッパーと、ゲームパッド振動の管理。エディタでのマウス負荷の軽減も含む |
 | `Ark.Scenes` | フェード演出つきのシーン遷移 |
 | `Ark.GUI` | 画面（Canvas）の開閉・重ね順・カーソル表示をまとめて管理するシングルトン |
 | `Ark.GR` | プロジェクト内のシングルトンへの参照を1箇所に集約するクラス (Global Reference) |
@@ -73,6 +73,23 @@ using Ark.Input;
 var jump = InputProvider.CreateEvent(ActionGuid.Player.Jump);
 jump.Performed.Subscribe(_ => Jump()).AddTo(this);
 ```
+
+### Ark.Input — 再生中のマウス負荷を下げる（Windows エディタ）
+
+高レポートレート（1000Hz など）のマウスで視点を振ると、エディタがマウスのメッセージ処理に追われて固まることがあります。メニューの **Ark > 再生中のマウス負荷を下げる** を有効にすると、再生中にカーソルがロックされている間だけ、原因になる従来型のマウスメッセージを止めます。マウスのレートは落ちません。
+
+- 初期状態では無効です。設定は PC ごとに保存され、Ark を使う全てのプロジェクトで共有されます
+- Esc などでロックを外す、一時停止する、他のウィンドウに移る、のいずれかで元に戻ります
+- エディタ専用で、ビルドには含まれません
+
+以下には対応していません。
+
+- ホイール（ロック中は届きません）
+- 旧 Input Manager（`Input.GetMouseButton` など）と `OnGUI` のマウスイベント
+- Simulator ビュー
+- ロック中にエディタのダイアログが割り込んだ場合、閉じるまでカーソルが見えないことがあります（Enter / Esc で閉じられます）
+
+動作は Unity 6000.6.11f1 / Windows 11 で確認しています。
 
 ### Ark.Scenes — フェード付きシーン遷移
 
