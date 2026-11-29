@@ -1,6 +1,6 @@
 {
   "name": "com.harumas.ark",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Ark",
   "description": "Unity向けの汎用ゲーム開発基盤ライブラリ。購読解除が安全なイベント、確保を伴わないタイマー、シーン遷移、Guidベースの入力、画面管理、数学ライブラリなどを提供します。",
   "unity": "6000.5",
