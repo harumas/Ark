@@ -108,6 +108,11 @@ namespace Ark.Diagnostics
         public float? GpuFrameTime { get; private set; }
 
         /// <summary>
+        /// 表示の背景。この下に別の表示を並べるために使います
+        /// </summary>
+        internal RectTransform Panel { get; private set; }
+
+        /// <summary>
         /// オーバーレイを表示します。既に表示している場合はそれを返します
         /// </summary>
         /// <remarks>
@@ -209,6 +214,7 @@ namespace Ark.Diagnostics
 
             var background = CreateTopLeftElement<Image>("Background", _CanvasObject.transform, new Vector2(_Margin, -_Margin));
             background.color = new Color(0f, 0f, 0f, 0.6f);
+            Panel = background.rectTransform;
 
             var labelText = CreateText("Labels", background.transform, new Vector2(_Padding, -_Padding));
             labelText.text = _Labels;
@@ -227,7 +233,7 @@ namespace Ark.Diagnostics
                 _Padding * 2f + labelSize.y);
         }
 
-        private static Text CreateText(string name, Transform parent, Vector2 position)
+        internal static Text CreateText(string name, Transform parent, Vector2 position)
         {
             var text = CreateTopLeftElement<Text>(name, parent, position);
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -243,7 +249,7 @@ namespace Ark.Diagnostics
             return text;
         }
 
-        private static T CreateTopLeftElement<T>(string name, Transform parent, Vector2 position) where T : Graphic
+        internal static T CreateTopLeftElement<T>(string name, Transform parent, Vector2 position) where T : Graphic
         {
             var element = new GameObject(name, typeof(RectTransform), typeof(T));
             element.transform.SetParent(parent, false);

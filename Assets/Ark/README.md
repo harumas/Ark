@@ -24,12 +24,14 @@ Unity 向けの汎用ゲーム開発基盤ライブラリです。プロジェ�
 
 | モジュール | 内容 |
 |---|---|
-| `Ark.Basis` | `Event` / `Timer` / `SingletonMonoBehaviour` など、他の全モジュールが土台にする最小限のプリミティブ |
+| `Ark.Basis` | `Event` / `Timer` / `SingletonMonoBehaviour` / `Smoothing` など、他の全モジュールが土台にする最小限のプリミティブ |
 | `Ark.Input` | Input System の `InputAction` を Guid ベースで扱うラッパーと、ゲームパッド振動の管理。エディタでのマウス負荷の軽減も含む |
 | `Ark.Scenes` | フェード演出つきのシーン遷移 |
 | `Ark.GUI` | 画面（Canvas）の開閉・重ね順・カーソル表示をまとめて管理するシングルトン |
 | `Ark.GR` | プロジェクト内のシングルトンへの参照を1箇所に集約するクラス (Global Reference) |
-| `Ark.Diagnostics` | 画面左上に FPS と CPU / GPU のフレーム時間を表示するパフォーマンス表示 |
+| `Ark.Character` | 壁・段差・坂に対応した人型の移動 (`CharacterController` の代わり) |
+| `Ark.Audio` | 立体音響の距離減衰、AudioSource の使い回し、続けて同じ音を鳴らさない抽選 |
+| `Ark.Diagnostics` | 画面左上に FPS と CPU / GPU のフレーム時間、コミット番号とシーン名を表示するデバッグ表示 |
 | `Ark.Mathematics` | Unity の型に依存しない、自作のベクトル・行列などの数学ライブラリ |
 
 ## 使い方
@@ -63,6 +65,15 @@ void Update()
 }
 ```
 
+### 補助関数
+
+```csharp
+using Ark;
+
+_Speed = Smoothing.Approach(_Speed, target, 10f, Time.deltaTime); // フレームレートに左右されない Lerp
+items.Shuffle(seed);                                              // 同じシードなら同じ並び
+var seed = StableHash.Compute("Field_01");                        // 実行環境が変わっても同じ値
+```
 ### Ark.Input — Guid ベースの入力
 
 Project-wide Input Actions のアクション名をリネームしても壊れないよう、文字列ではなく Guid で引きます（`InputSystem/GenerateActionName` メニューで自動生成）。
@@ -123,6 +134,42 @@ PerformanceOverlay.Show(); // 画面左上に FPS / CPU(ms) / GPU(ms) を表示
 
 CPU / GPU の時間は `FrameTimingManager` から取得するため、ビルドでは **Player Settings > Other Settings > Frame Timing Stats** を有効にしてください。GPU 時間を取得できない環境では `N/A` と表示されます。
 
+### Ark.Diagnostics — コミット番号とシーン名の表示
+
+```csharp
+using Ark.Diagnostics;
+
+CommitNumberOverlay.Show(); // PerformanceOverlay の下に「Rev. 151 / Stage: Battle」を表示
+```
+
+番号は最初のコミットからの数で、コミットしていない変更があると末尾に `+` が付きます。`CommitNumber.Read()` で文字列だけを取得することもできます。エディタでは git に問い合わせ、ビルドではビルド時に埋め込んだ値を読みます（ビルドの間だけ `Assets/ArkGenerated` を作り、終わると消します。ビルドが失敗して残った場合は、次のビルドで消えます）。
+
+### Ark.Character — 人型の移動
+
+```csharp
+using Ark.Character;
+
+_Mover.Move(velocity * Time.deltaTime); // CharacterController.Move と同じ使い方
+if (_Mover.IsGrounded) Jump();
+```
+
+`CharacterController` は足元のメッシュの三角形をすべて集めるため、細かいメッシュの上では重くなります。`CharacterMover` はカプセルと球のキャストだけで動くので、その影響を受けにくくなっています。軽い Rigidbody は体で押せます。重力は掛からないため、`Move` に渡す移動量に含めてください。
+
+### Ark.Audio — 効果音
+
+```csharp
+using Ark.Audio;
+
+SoundRolloff.Apply(_AudioSource, near: 2f, far: 40f); // 2m までは元の大きさ、40m で完全に消える
+```
+
+```csharp
+[SerializeField] private ClipSet _HitSounds; // 音のまとまり。直前と同じ音は選ばれない
+
+_Voices = new VoicePool(transform, 4, _MixerGroup, near: 2f, far: 40f); // AudioSource を4つ作って順番に使う
+_Voices.Play(_HitSounds, hitPoint, pitchVariation: 0.07f);
+```
+
 ### Ark.Mathematics — 自作の数学ライブラリ
 
 ```csharp
@@ -134,4 +181,5 @@ var reflected = Vec3.Reflect(velocity, normal);
 ## テスト
 
 - `Ark.Mathematics` は Unity Test Framework（EditMode）でテストされています。`Window > General > Test Runner` から実行できます
+- `Ark.Character` / `Ark.Audio` / `Ark.Diagnostics` のテストは `Tests/` にあり、同じく EditMode で実行できます
 - リポジトリ直下の `MathTests/` は、Unity を開かずに同じテストを実行するための別プロジェクトです（`dotnet run --project MathTests`）

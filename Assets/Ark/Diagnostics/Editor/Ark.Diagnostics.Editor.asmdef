@@ -1,0 +1,18 @@
+{
+    "name": "Ark.Diagnostics.Editor",
+    "rootNamespace": "Ark.Diagnostics.Editor",
+    "references": [
+        "Ark.Diagnostics"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
